@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Usuarios</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        h3 {
+            margin-top: 20px;
+            color: #444;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Registro de Usuarios</h2>
+
+        <input type="text" id="nombre" placeholder="Nombre">
+        <input type="email" id="correo" placeholder="Correo electrónico">
+        <button onclick="guardarUsuario()">Guardar usuario</button>
+
+        <h3>Usuarios registrados</h3>
+        <ul id="lista"></ul>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:3000/usuarios";
+
+        function guardarUsuario() {
+            const nombre = document.getElementById("nombre").value;
+            const correo = document.getElementById("correo").value;
+
+            fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ nombre, correo })
+            })
+            .then(res => res.json())
+            .then(() => {
+                document.getElementById("nombre").value = "";
+                document.getElementById("correo").value = "";
+                cargarUsuarios();
+            });
+        }
+
+        function cargarUsuarios() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const lista = document.getElementById("lista");
+                    lista.innerHTML = "";
+                    data.forEach(u => {
+                        const li = document.createElement("li");
+                        li.textContent = u.nombre + " - " + u.correo;
+                        lista.appendChild(li);
+                    });
+                });
+        }
+
+        cargarUsuarios();
+    </script>
+
+</body>
+</html>
